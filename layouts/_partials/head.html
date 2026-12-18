@@ -6,8 +6,8 @@
 {{- with .Description }}{{ $desc = . }}{{ else }}{{ if .IsPage }}{{ $desc = .Summary | plainify | htmlUnescape }}{{ else }}{{ $desc = site.Params.description }}{{ end }}{{ end }}
 <meta name="description" content="{{ $desc | truncate 200 }}">
 <meta name="author" content="{{ site.Params.author }}">
-<link rel="canonical" href="{{ .Permalink }}">
-{{- with .Params.canonical }}<!-- this post was first published elsewhere -->{{ end }}
+{{- /* a post first published elsewhere points its canonical link there */}}
+<link rel="canonical" href="{{ .Params.canonical | default .Permalink }}">
 <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
 {{- with site.Home.OutputFormats.Get "rss" }}
 <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">

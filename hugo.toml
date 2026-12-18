@@ -1,5 +1,5 @@
 baseURL = "https://nathanbryant.com/"
-languageCode = "en-us"
+locale = "en-US"
 title = "Nathan Bryant"
 enableRobotsTXT = true
 enableGitInfo = true

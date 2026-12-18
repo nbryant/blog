@@ -16,4 +16,4 @@ This site is where I think out loud about building software: how teams make good
 
 ## Colophon
 
-Built with [Hugo](https://gohugo.io), hosted on GitHub Pages, no tracking and no JavaScript. Subscribe via [RSS](/index.xml).
+Built with [Hugo](https://gohugo.io), hosted on GitHub Pages, no tracking and no JavaScript. Subscribe via [RSS]({{< relref path="/" outputFormat="rss" >}}).
