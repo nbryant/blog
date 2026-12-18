@@ -1,5 +1,5 @@
 output "name_servers" {
-  description = "The zone's name servers: these go into Namecheap as custom DNS."
+  description = "The zone's name servers: these go into Spaceship as custom nameservers."
   value       = data.aws_route53_zone.site.name_servers
 }
 

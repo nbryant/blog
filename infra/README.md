@@ -1,6 +1,6 @@
 # infra: DNS for the blog, in OpenTofu on AWS
 
-The domain is registered at Namecheap; its nameservers point at a Route 53 hosted zone that lives here. GitHub Pages serves the site.
+The domain is registered at Spaceship (Namecheap's sister registrar, which sold this premium resale); its nameservers point at a Route 53 hosted zone that lives here. GitHub Pages serves the site.
 
 | Stack | What it holds | State | Applied by |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ cd infra/bootstrap
 tofu init
 tofu plan -out=plan.tfplan     # check: 1 zone, 1 bucket + its settings, 1 role + inline policy
 tofu apply plan.tfplan
-tofu output name_servers       # set these at Namecheap (see "Nameservers" below)
+tofu output name_servers       # set these at Spaceship (see "Nameservers" below)
 tofu output -raw aws_config_profile >> ~/.aws/config
 ```
 
@@ -71,9 +71,9 @@ github_pages_challenge = "<value from GitHub>"
 
 (It isn't secret, since it's public in DNS. It's gitignored only because it's per account.) Plan and apply again, then click Verify in GitHub.
 
-## Nameservers at Namecheap
+## Nameservers at Spaceship
 
-Domain List → Manage → Nameservers → **Custom DNS** → enter the four `name_servers` (without the trailing dot) → save. Propagation can take up to 48 hours, usually under one. Check with `dig +short NS nathanbryant.com`.
+Domain Manager → `nathanbryant.com` → **Nameservers** → **Custom nameservers** → enter the four `name_servers` (without the trailing dot) → save. Propagation can take up to 48 hours, usually under one. Check with `dig +short NS nathanbryant.com`.
 
 ## CI
 
@@ -81,4 +81,4 @@ Domain List → Manage → Nameservers → **Custom DNS** → enter the four `na
 
 ## Later: move the registration to Route 53
 
-After ICANN's 60-day lock, the registration can move from Namecheap to Route 53 Domains and be managed here with `aws_route53domains_registered_domain`. The hosted zone doesn't change, so the move needs no DNS changes.
+After ICANN's 60-day lock, the registration can move from Spaceship to Route 53 Domains and be managed here with `aws_route53domains_registered_domain`. The hosted zone doesn't change, so the move needs no DNS changes.
