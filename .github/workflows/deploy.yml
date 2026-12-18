@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: ["infra/**", ".github/workflows/infra.yml"]
   workflow_dispatch:
 
 permissions:
