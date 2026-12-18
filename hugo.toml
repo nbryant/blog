@@ -1,0 +1,63 @@
+baseURL = "https://nathanbryant.com/"
+languageCode = "en-us"
+title = "Nathan Bryant"
+enableRobotsTXT = true
+enableGitInfo = true
+summaryLength = 40
+
+[params]
+  author = "Nathan Bryant"
+  description = "Essays on building software: engineering practice, design, and working alongside AI agents."
+  # Default social preview image (used when a post has no cover image of its own).
+  images = ["og-default.png"]
+  # Set this to show a "Reply by email" link under each post. Leave empty to hide it.
+  replyEmail = ""
+  github = "https://github.com/nbryant"
+  linkedin = ""   # e.g. "https://www.linkedin.com/in/your-handle/"
+
+[taxonomies]
+  tag = "tags"
+
+[permalinks]
+  [permalinks.page]
+    posts = "/:year/:slug/"
+
+[menus]
+  [[menus.main]]
+    name = "Writing"
+    pageRef = "/posts"
+    weight = 10
+  [[menus.main]]
+    name = "Tags"
+    pageRef = "/tags"
+    weight = 20
+  [[menus.main]]
+    name = "About"
+    pageRef = "/about"
+    weight = 30
+
+[outputs]
+  home = ["html", "rss"]
+  section = ["html"]
+  taxonomy = ["html"]
+  term = ["html", "rss"]
+
+[services.rss]
+  limit = 30
+
+[markup]
+  [markup.highlight]
+    noClasses = false
+    style = "github"
+  [markup.goldmark.renderer]
+    unsafe = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[privacy]
+  [privacy.youtube]
+    privacyEnhanced = true
+
+[frontmatter]
+  lastmod = ["lastmod", ":git", "date"]

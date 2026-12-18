@@ -1,0 +1,35 @@
+{{ define "main" }}
+<article class="post">
+  <header>
+    <h1>{{ .Title }}</h1>
+    {{- if eq .Section "posts" }}
+    <p class="meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+      · {{ .ReadingTime }} min read
+      {{- if and .Lastmod (gt (.Lastmod.Sub .Date).Hours 24) }} · updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "Jan 2, 2006" }}</time>{{ end }}
+    </p>
+    {{- end }}
+  </header>
+  {{- if .Params.toc }}
+  <details class="toc"><summary>Contents</summary>{{ .TableOfContents }}</details>
+  {{- end }}
+  <div class="content">
+    {{ .Content }}
+  </div>
+  {{- if eq .Section "posts" }}
+  <footer class="post-footer">
+    {{ partial "tags.html" . }}
+    {{- with site.Params.replyEmail }}
+    <p class="reply">Thoughts or pushback? <a href="mailto:{{ . }}?subject={{ printf "Re: %s" $.Title | urlquery }}">Reply by email</a>.</p>
+    {{- end }}
+    {{- with .Params.discussion }}
+    <p class="reply">Discussion: {{ range $i, $d := . }}{{ if $i }} · {{ end }}<a href="{{ $d.url }}">{{ $d.name }}</a>{{ end }}</p>
+    {{- end }}
+    <nav class="prev-next">
+      {{- with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+      {{- with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+    </nav>
+  </footer>
+  {{- end }}
+</article>
+{{ end }}

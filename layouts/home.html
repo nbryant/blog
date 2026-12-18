@@ -1,0 +1,13 @@
+{{ define "main" }}
+<section class="intro">
+  {{ .Content }}
+</section>
+{{- $posts := where site.RegularPages "Section" "posts" }}
+{{- with $posts }}
+<h2 class="list-heading">Recent writing</h2>
+{{ partial "post-list.html" (first 10 .) }}
+{{- if gt (len .) 10 }}<p><a href="{{ "posts/" | relURL }}">All writing →</a></p>{{ end }}
+{{- else }}
+<p class="muted">First essay coming soon.</p>
+{{- end }}
+{{ end }}

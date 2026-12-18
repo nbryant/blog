@@ -1,0 +1,9 @@
+<footer class="site-footer">
+  <p>
+    © {{ now.Year }} {{ site.Params.author }}
+    · <a href="{{ "index.xml" | relURL }}">RSS</a>
+    {{- with site.Params.github }} · <a href="{{ . }}" rel="me">GitHub</a>{{ end }}
+    {{- with site.Params.linkedin }} · <a href="{{ . }}" rel="me">LinkedIn</a>{{ end }}
+    {{- with site.Params.replyEmail }} · <a href="mailto:{{ . }}">Email</a>{{ end }}
+  </p>
+</footer>
