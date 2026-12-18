@@ -1,0 +1,11 @@
+# Repo layer for the portable agent harness. Edit this, then run `harness init`.
+[layer]
+name = "blog"
+kind = "repo"
+# org = "..."   # unset: inherited from the nearest parent scope that names one, else "personal"
+
+[slots]
+test_command = "hugo --gc --minify --panicOnWarning --destination \"$(mktemp -d)\""
+
+[evals]
+suites = ["evals/"]
