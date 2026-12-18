@@ -21,9 +21,9 @@ variable "domain" {
 }
 
 variable "state_bucket" {
-  description = "S3 bucket for this repo's OpenTofu state. Must be globally unique."
+  description = "The platform's shared state bucket; ../dns keeps its state under blog/dns/."
   type        = string
-  default     = "nbryant-blog-tfstate"
+  default     = "nbryant-tfstate"
 }
 
 variable "role_name" {
@@ -35,8 +35,14 @@ variable "trusted_principal_arns" {
   description = <<-EOT
     IAM principals allowed to assume the role. Empty means the account itself, so any
     user or role in it whose own policy allows sts:AssumeRole on this role (admins do;
-    the claude-agent user doesn't).
+    the claude-agent role does only when agent_assumable is set).
   EOT
   type        = list(string)
   default     = []
+}
+
+variable "agent_assumable" {
+  description = "Let coding agents (the claude-agent role) apply ../dns: tags the role and attaches the platform's agent-guardrails."
+  type        = bool
+  default     = false
 }
