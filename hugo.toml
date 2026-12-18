@@ -13,7 +13,7 @@ summaryLength = 40
   # Set this to show a "Reply by email" link under each post. Leave empty to hide it.
   replyEmail = ""
   github = "https://github.com/nbryant"
-  linkedin = ""   # e.g. "https://www.linkedin.com/in/your-handle/"
+  linkedin = "https://www.linkedin.com/in/bryantnathana/"
 
 [taxonomies]
   tag = "tags"
