@@ -4,12 +4,14 @@ The domain is registered at Spaceship (Namecheap's sister registrar, which sold 
 
 | Stack | What it holds | State | Applied by |
 | --- | --- | --- | --- |
-| `bootstrap/` | Route 53 hosted zone, S3 state bucket `nbryant-blog-tfstate`, IAM role `blog-dns` | local, gitignored | Nathan, with the `admin` profile |
-| `dns/` | Records: apex A/AAAA and CAA, `www` CNAME, GitHub Pages verification TXT | S3, `dns/terraform.tfstate`, native lock file | the `blog-dns` role |
+| `bootstrap/` | Route 53 hosted zone, IAM role `blog-dns` | local, gitignored | Nathan, with the `admin` profile |
+| `dns/` | Records: apex A/AAAA and CAA, `www` CNAME, GitHub Pages verification TXT | the account's shared `nbryant-tfstate` bucket, `blog/dns/terraform.tfstate`, native lock file | the `blog-dns` role |
 
-The `blog-dns` role can change records in this one zone and read and write `dns/*` in the state bucket, and nothing else. There is no IAM user and no access key: you assume the role from your own short-lived `aws login` session.
+The `blog-dns` role can change records in this one zone and read and write `blog/dns/*` in the shared state bucket, and nothing else. There is no IAM user and no access key: you assume the role from your own short-lived `aws login` session.
 
-Costs: the hosted zone is $0.50/month plus a few cents for queries; the state bucket is pennies.
+The account-wide pieces this relies on (the `admin` and `claude-agent` profiles, the shared state bucket, the `agent-guardrails` policy, the GitHub OIDC provider) come from a separate private platform repo and are referenced only by name. Set `agent_assumable = true` in bootstrap to let coding agents apply `dns/` through the `claude-agent` role; the role then carries the platform's guardrails. It's off by default.
+
+Costs: the hosted zone is $0.50/month plus a few cents for queries.
 
 ## Prerequisites
 
@@ -23,7 +25,7 @@ aws login --profile admin      # browser sign-in as your admin IAM user
 ```sh
 cd infra/bootstrap
 tofu init
-tofu plan -out=plan.tfplan     # check: 1 zone, 1 bucket + its settings, 1 role + inline policy
+tofu plan -out=plan.tfplan     # check: 1 zone, 1 role + inline policy
 tofu apply plan.tfplan
 tofu output name_servers       # set these at Spaceship (see "Nameservers" below)
 tofu output -raw aws_config_profile >> ~/.aws/config
@@ -41,7 +43,7 @@ region = us-east-1
 
 Check it: `aws sts get-caller-identity --profile blog-dns` should show `assumed-role/blog-dns/...`.
 
-The bootstrap state stays on this Mac (`infra/bootstrap/terraform.tfstate`, gitignored) so the account ID isn't published in this public repo. The zone and bucket have `prevent_destroy`. If the state file is ever lost, rebuild it with `tofu import` (zone ID from `aws route53 list-hosted-zones`, bucket by name, role by name).
+The bootstrap state stays on this Mac (`infra/bootstrap/terraform.tfstate`, gitignored) so the account ID isn't published in this public repo. The zone has `prevent_destroy`. If the state file is ever lost, rebuild it with `tofu import` (zone ID from `aws route53 list-hosted-zones`, role by name).
 
 ## 2. Records
 

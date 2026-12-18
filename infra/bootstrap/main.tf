@@ -1,9 +1,10 @@
-# Long-lived pieces the DNS stack depends on:
+# Long-lived pieces the DNS stack depends on, following the account's platform
+# contract (PLATFORM.md in the private personal-infra repo):
 # - the Route 53 hosted zone (its name servers go into the registrar once, so it
 #   must outlive any rebuild of the records),
-# - the S3 bucket holding ../dns state,
 # - the blog-dns role, which can change records in this zone and read and write
-#   that state, and nothing else.
+#   ../dns state under blog/dns/ in the platform's shared state bucket, and
+#   nothing else. Agents may assume it only when agent_assumable is set.
 
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
@@ -11,7 +12,8 @@ data "aws_partition" "current" {}
 locals {
   account    = data.aws_caller_identity.current.account_id
   partition  = data.aws_partition.current.partition
-  state_keys = "dns/*"
+  state_keys = "blog/dns/*"
+  state_arn  = "arn:${local.partition}:s3:::${var.state_bucket}"
   trusted    = length(var.trusted_principal_arns) > 0 ? var.trusted_principal_arns : ["arn:${local.partition}:iam::${local.account}:root"]
 }
 
@@ -26,87 +28,6 @@ resource "aws_route53_zone" "site" {
   }
 }
 
-# --- state bucket --------------------------------------------------------------
-
-resource "aws_s3_bucket" "state" {
-  bucket = var.state_bucket
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-resource "aws_s3_bucket_versioning" "state" {
-  bucket = aws_s3_bucket.state.id
-  versioning_configuration {
-    status = "Enabled"
-  }
-}
-
-resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}
-
-resource "aws_s3_bucket_public_access_block" "state" {
-  bucket                  = aws_s3_bucket.state.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_ownership_controls" "state" {
-  bucket = aws_s3_bucket.state.id
-  rule {
-    object_ownership = "BucketOwnerEnforced"
-  }
-}
-
-resource "aws_s3_bucket_lifecycle_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
-  rule {
-    id     = "expire-old-state-versions"
-    status = "Enabled"
-    filter {}
-    noncurrent_version_expiration {
-      noncurrent_days           = 90
-      newer_noncurrent_versions = 10
-    }
-  }
-}
-
-data "aws_iam_policy_document" "state_tls_only" {
-  statement {
-    sid     = "DenyInsecureTransport"
-    effect  = "Deny"
-    actions = ["s3:*"]
-    resources = [
-      aws_s3_bucket.state.arn,
-      "${aws_s3_bucket.state.arn}/*",
-    ]
-    principals {
-      type        = "*"
-      identifiers = ["*"]
-    }
-    condition {
-      test     = "Bool"
-      variable = "aws:SecureTransport"
-      values   = ["false"]
-    }
-  }
-}
-
-resource "aws_s3_bucket_policy" "state" {
-  bucket     = aws_s3_bucket.state.id
-  policy     = data.aws_iam_policy_document.state_tls_only.json
-  depends_on = [aws_s3_bucket_public_access_block.state]
-}
-
 # --- role ----------------------------------------------------------------------
 
 data "aws_iam_policy_document" "trust" {
@@ -119,10 +40,9 @@ data "aws_iam_policy_document" "trust" {
     }
   }
 
-  # To let GitHub Actions apply ../dns later (issue: "GitHub OIDC role for CI"),
-  # uncomment this statement. It needs the account's GitHub OIDC provider
-  # (token.actions.githubusercontent.com); create it here with
-  # aws_iam_openid_connect_provider if the account doesn't have one yet.
+  # To let GitHub Actions apply ../dns later (issue #11), uncomment this
+  # statement. The account's GitHub OIDC provider belongs to the platform: use
+  # data "aws_iam_openid_connect_provider" with its URL, never create one here.
   #
   # statement {
   #   sid     = "GitHubActionsMainBranch"
@@ -176,7 +96,7 @@ data "aws_iam_policy_document" "dns" {
   statement {
     sid       = "ListStateKeys"
     actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.state.arn]
+    resources = [local.state_arn]
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
@@ -187,7 +107,7 @@ data "aws_iam_policy_document" "dns" {
   statement {
     sid       = "ReadWriteStateAndLock"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/${local.state_keys}"]
+    resources = ["${local.state_arn}/${local.state_keys}"]
   }
 }
 
@@ -197,10 +117,23 @@ resource "aws_iam_role" "dns" {
   description          = "Manages nbryant/blog DNS records and their OpenTofu state"
   assume_role_policy   = data.aws_iam_policy_document.trust.json
   max_session_duration = 3600
+  tags                 = var.agent_assumable ? { "agent-assumable" = "true" } : {}
 }
 
 resource "aws_iam_role_policy" "dns" {
   name   = "blog-dns"
   role   = aws_iam_role.dns.id
   policy = data.aws_iam_policy_document.dns.json
+}
+
+# Platform contract: every agent-assumable role carries agent-guardrails.
+data "aws_iam_policy" "agent_guardrails" {
+  count = var.agent_assumable ? 1 : 0
+  name  = "agent-guardrails"
+}
+
+resource "aws_iam_role_policy_attachment" "guardrails" {
+  count      = var.agent_assumable ? 1 : 0
+  role       = aws_iam_role.dns.name
+  policy_arn = data.aws_iam_policy.agent_guardrails[0].arn
 }

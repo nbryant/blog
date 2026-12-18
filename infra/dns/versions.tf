@@ -7,11 +7,11 @@ terraform {
     }
   }
 
-  # Created by ../bootstrap. Credentials come from AWS_PROFILE=blog-dns (see ../README.md).
+  # The platform's shared state bucket, this repo's prefix. Credentials come from AWS_PROFILE=blog-dns.
   # use_lockfile is S3-native state locking, so no DynamoDB table.
   backend "s3" {
-    bucket       = "nbryant-blog-tfstate"
-    key          = "dns/terraform.tfstate"
+    bucket       = "nbryant-tfstate"
+    key          = "blog/dns/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
     use_lockfile = true
