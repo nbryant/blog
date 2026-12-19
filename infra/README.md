@@ -17,8 +17,10 @@ Costs: the hosted zone is $0.50/month plus a few cents for queries.
 
 ```sh
 brew install opentofu awscli
-aws login --profile admin      # browser sign-in as your admin IAM user
+aws login --profile admin
 ```
+
+`aws login` opens a browser to sign in as your admin IAM user.
 
 ### Credentials for tofu
 
@@ -34,11 +36,14 @@ eval "$(aws configure export-credentials --profile <profile> --format env)"
 cd infra/bootstrap
 eval "$(aws configure export-credentials --profile admin --format env)"
 tofu init
-tofu plan -var aws_profile= -out=plan.tfplan   # check: 3 to add (zone, role, inline policy)
+tofu plan -var aws_profile= -out=plan.tfplan
 tofu apply plan.tfplan
-tofu output name_servers       # set these at Spaceship (see "Nameservers" below)
+rm plan.tfplan
+tofu output name_servers
 tofu output -raw aws_config_profile >> ~/.aws/config
 ```
+
+On a fresh account the plan should show 4 to add: the zone, the role, its inline policy and the guardrails attachment. Set the name servers it outputs at Spaceship (see "Nameservers" below). Delete each saved plan after applying it: an old `plan.tfplan` fails later with "Saved plan is stale".
 
 The appended profile looks like this (your account ID fills in the ARN). With agent access on, it chains from `claude-agent`, as PLATFORM.md prescribes; if a `[profile blog-dns]` section is already there, edit it instead of appending a second one:
 
@@ -60,10 +65,13 @@ The bootstrap state stays on this Mac (`infra/bootstrap/terraform.tfstate`, giti
 cd infra/dns
 eval "$(aws configure export-credentials --profile blog-dns --format env)"
 tofu init
-tofu plan -out=plan.tfplan     # check: 4 to add (A, AAAA, www CNAME, CAA)
+tofu plan -out=plan.tfplan
 tofu apply plan.tfplan
-tofu output -raw check         # dig commands to confirm
+rm plan.tfplan
+tofu output -raw check
 ```
+
+The plan should show 4 to add: apex A, apex AAAA, the `www` CNAME and CAA. The last command prints `dig` commands to confirm the records resolve.
 
 ### GitHub Pages domain verification
 

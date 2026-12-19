@@ -5,9 +5,11 @@ My personal site. [Hugo](https://gohugo.io) with a small in-repo theme (no JavaS
 ## Write a post
 
 ```sh
-hugo new posts/my-post-title/index.md   # creates a draft from archetypes/posts/index.md
-hugo server -D                          # preview at http://localhost:1313 (drafts included)
+hugo new posts/my-post-title/index.md
+hugo server -D
 ```
+
+The first command creates a draft from `archetypes/posts/index.md`. The second previews the site at http://localhost:1313, drafts included.
 
 Each post is a folder: `index.md` plus any images, and an optional `cover.png` (1200×630) for the social preview card.
 

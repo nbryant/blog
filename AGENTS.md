@@ -5,9 +5,11 @@ Nathan's personal blog: a Hugo site with a small in-repo theme, deployed to GitH
 ## Commands
 
 ```sh
-hugo server -D                          # preview at http://localhost:1313, drafts included
-hugo --gc --minify --panicOnWarning     # what CI builds; must pass before a push
+hugo server -D
+hugo --gc --minify --panicOnWarning
 ```
+
+`hugo server -D` previews at http://localhost:1313, drafts included. The second command is what CI builds; it must pass before a push. Don't put `#` comments in shell blocks meant for copy-paste: Nathan's interactive zsh passes them to the command as arguments.
 
 Install Hugo with `brew install hugo`. Keep `HUGO_VERSION` in the workflow in step with the local version.
 
