@@ -20,12 +20,21 @@ brew install opentofu awscli
 aws login --profile admin      # browser sign-in as your admin IAM user
 ```
 
-## 1. Bootstrap (once)
+### Credentials for tofu
+
+The AWS provider can't use an `aws login` session, directly or through `source_profile` (checked 2026-12-18: it fails with "failed to load assume role ... of profile admin"). So let the CLI resolve the profile and hand tofu plain temporary credentials, and pass an empty profile:
+
+```sh
+eval "$(aws configure export-credentials --profile <profile> --format env)"
+```
+
+## 1. Bootstrap (once, and again only when the role's permissions change)
 
 ```sh
 cd infra/bootstrap
+eval "$(aws configure export-credentials --profile admin --format env)"
 tofu init
-tofu plan -out=plan.tfplan     # check: 1 zone, 1 role + inline policy
+tofu plan -var aws_profile= -out=plan.tfplan   # check: 3 to add (zone, role, inline policy)
 tofu apply plan.tfplan
 tofu output name_servers       # set these at Spaceship (see "Nameservers" below)
 tofu output -raw aws_config_profile >> ~/.aws/config
@@ -49,18 +58,11 @@ The bootstrap state stays on this Mac (`infra/bootstrap/terraform.tfstate`, giti
 
 ```sh
 cd infra/dns
-export AWS_PROFILE=blog-dns
+eval "$(aws configure export-credentials --profile blog-dns --format env)"
 tofu init
-tofu plan -out=plan.tfplan
+tofu plan -out=plan.tfplan     # check: 4 to add (A, AAAA, www CNAME, CAA)
 tofu apply plan.tfplan
 tofu output -raw check         # dig commands to confirm
-```
-
-If tofu can't use the `blog-dns` profile with your `aws login` session (older SDKs don't read login credentials through `source_profile`), let the CLI do the role hop and hand tofu plain temporary credentials instead:
-
-```sh
-unset AWS_PROFILE
-eval "$(aws configure export-credentials --profile blog-dns --format env)"
 ```
 
 ### GitHub Pages domain verification

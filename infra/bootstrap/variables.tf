@@ -4,7 +4,7 @@ variable "region" {
 }
 
 variable "aws_profile" {
-  description = "AWS CLI profile of the person applying this stack (an admin)."
+  description = "AWS CLI profile of the person applying this stack (an admin). Empty: use credentials from the environment (see ../README.md)."
   type        = string
   default     = "admin"
 }

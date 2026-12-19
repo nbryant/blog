@@ -13,7 +13,12 @@ Install Hugo with `brew install hugo`. Keep `HUGO_VERSION` in the workflow in st
 
 ## Infrastructure
 
-`infra/` holds the domain's DNS in OpenTofu on AWS (see `infra/README.md`). Run `tofu fmt`, `validate` and `tofu test` there after a change. Never run `tofu apply`, and never create AWS credentials: Nathan applies.
+`infra/` holds the domain's DNS in OpenTofu on AWS, following the platform contract in nbryant/personal-infra (`PLATFORM.md`); see `infra/README.md`. Run `tofu fmt`, `validate` and `tofu test` there after a change.
+
+- The platform owns the state bucket, admin access, the `claude-agent` role, `agent-guardrails` and the GitHub OIDC provider. Refer to them by name; never add blog resources to personal-infra.
+- `infra/bootstrap` creates IAM, so only Nathan applies it, with `admin`. An agent may plan it read-only with the `claude-agent` profile.
+- Never run `tofu apply` without showing Nathan the plan and getting his OK. Never use the `root` or `admin` profiles or the harness roles and users, and never create AWS credentials.
+- Keep the account ID, secrets and tfvars with real values out of the repo.
 
 ## Rules
 

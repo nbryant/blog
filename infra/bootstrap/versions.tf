@@ -13,7 +13,7 @@ terraform {
 # (see ../README.md for why and how to rebuild it).
 provider "aws" {
   region              = var.region
-  profile             = var.aws_profile
+  profile             = var.aws_profile == "" ? null : var.aws_profile
   allowed_account_ids = var.account_id == null ? null : [var.account_id]
 
   default_tags {

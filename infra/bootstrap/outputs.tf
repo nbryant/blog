@@ -21,7 +21,7 @@ output "aws_config_profile" {
   value       = <<-EOT
     [profile blog-dns]
     role_arn = ${aws_iam_role.dns.arn}
-    source_profile = ${var.agent_assumable ? "claude-agent" : var.aws_profile}
+    source_profile = ${var.agent_assumable ? "claude-agent" : (var.aws_profile == "" ? "admin" : var.aws_profile)}
     role_session_name = blog-dns
     region = ${var.region}
   EOT
