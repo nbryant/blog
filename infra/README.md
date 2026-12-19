@@ -9,7 +9,7 @@ The domain is registered at Spaceship (Namecheap's sister registrar, which sold 
 
 The `blog-dns` role can change records in this one zone and read and write `blog/dns/*` in the shared state bucket, and nothing else. There is no IAM user and no access key: you assume the role from your own short-lived `aws login` session.
 
-The account-wide pieces this relies on (the `admin` and `claude-agent` profiles, the shared state bucket, the `agent-guardrails` policy, the GitHub OIDC provider) come from a separate private platform repo and are referenced only by name. Set `agent_assumable = true` in bootstrap to let coding agents apply `dns/` through the `claude-agent` role; the role then carries the platform's guardrails. It's off by default.
+The account-wide pieces this relies on (the `admin` and `claude-agent` profiles, the shared state bucket, the `agent-guardrails` policy, the GitHub OIDC provider) come from a separate private platform repo and are referenced only by name. `agent_assumable` (default `true`, at Nathan's request) lets coding agents assume `blog-dns` through the view-only `claude-agent` role: it tags the role `agent-assumable` and attaches the platform's `agent-guardrails`. Agents plan `dns/` and apply only after Nathan OKs the plan. To remove agent access, apply bootstrap with `-var agent_assumable=false`.
 
 Costs: the hosted zone is $0.50/month plus a few cents for queries.
 
@@ -40,12 +40,12 @@ tofu output name_servers       # set these at Spaceship (see "Nameservers" below
 tofu output -raw aws_config_profile >> ~/.aws/config
 ```
 
-The appended profile looks like this (your account ID fills in the ARN):
+The appended profile looks like this (your account ID fills in the ARN). With agent access on, it chains from `claude-agent`, as PLATFORM.md prescribes; if a `[profile blog-dns]` section is already there, edit it instead of appending a second one:
 
 ```ini
 [profile blog-dns]
 role_arn = arn:aws:iam::<account>:role/blog/blog-dns
-source_profile = admin
+source_profile = claude-agent
 role_session_name = blog-dns
 region = us-east-1
 ```

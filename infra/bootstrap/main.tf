@@ -4,7 +4,7 @@
 #   must outlive any rebuild of the records),
 # - the blog-dns role, which can change records in this zone and read and write
 #   ../dns state under blog/dns/ in the platform's shared state bucket, and
-#   nothing else. Agents may assume it only when agent_assumable is set.
+#   nothing else. Agents may assume it while agent_assumable is true (the default).
 
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
@@ -126,14 +126,12 @@ resource "aws_iam_role_policy" "dns" {
   policy = data.aws_iam_policy_document.dns.json
 }
 
-# Platform contract: every agent-assumable role carries agent-guardrails.
-data "aws_iam_policy" "agent_guardrails" {
-  count = var.agent_assumable ? 1 : 0
-  name  = "agent-guardrails"
-}
-
+# Platform contract: every agent-assumable role carries agent-guardrails. Its ARN
+# is written as a literal (PLATFORM.md allows a literal or a data source) because
+# the view-only claude-agent role can't call iam:GetPolicy, and it must be able to
+# plan this stack.
 resource "aws_iam_role_policy_attachment" "guardrails" {
   count      = var.agent_assumable ? 1 : 0
   role       = aws_iam_role.dns.name
-  policy_arn = data.aws_iam_policy.agent_guardrails[0].arn
+  policy_arn = "arn:${local.partition}:iam::${local.account}:policy/guardrails/agent-guardrails"
 }

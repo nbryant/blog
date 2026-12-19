@@ -42,7 +42,7 @@ variable "trusted_principal_arns" {
 }
 
 variable "agent_assumable" {
-  description = "Let coding agents (the claude-agent role) apply ../dns: tags the role and attaches the platform's agent-guardrails."
+  description = "Let coding agents (the claude-agent role) plan and, with Nathan's OK, apply ../dns: tags the role and attaches the platform's agent-guardrails. On since 2026-12-19, at Nathan's request; false removes agent access."
   type        = bool
-  default     = false
+  default     = true
 }
