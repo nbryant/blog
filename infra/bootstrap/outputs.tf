@@ -1,5 +1,5 @@
 output "name_servers" {
-  description = "Set these four as custom nameservers at the registrar (Spaceship)."
+  description = "Set these four as custom nameservers at the registrar (GoDaddy, until the registration moves to Route 53)."
   value       = aws_route53_zone.site.name_servers
 }
 

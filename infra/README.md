@@ -1,6 +1,6 @@
 # infra: DNS for the blog, in OpenTofu on AWS
 
-The domain is registered at Spaceship (Namecheap's sister registrar, which sold this premium resale); its nameservers point at a Route 53 hosted zone that lives here. GitHub Pages serves the site.
+The domain is registered at GoDaddy (bought as an aftermarket resale, delivered there on 2026-12-19) until the registration moves to Route 53 (issue #10). Its nameservers point at a Route 53 hosted zone that lives here. GitHub Pages serves the site.
 
 | Stack | What it holds | State | Applied by |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ tofu output name_servers
 tofu output -raw aws_config_profile >> ~/.aws/config
 ```
 
-On a fresh account the plan should show 4 to add: the zone, the role, its inline policy and the guardrails attachment. Set the name servers it outputs at Spaceship (see "Nameservers" below). Delete each saved plan after applying it: an old `plan.tfplan` fails later with "Saved plan is stale".
+On a fresh account the plan should show 4 to add: the zone, the role, its inline policy and the guardrails attachment. Set the name servers it outputs at GoDaddy (see "Nameservers" below). Delete each saved plan after applying it: an old `plan.tfplan` fails later with "Saved plan is stale".
 
 The appended profile looks like this (your account ID fills in the ARN). With agent access on, it chains from `claude-agent`, as PLATFORM.md prescribes; if a `[profile blog-dns]` section is already there, edit it instead of appending a second one:
 
@@ -83,9 +83,9 @@ github_pages_challenge = "<value from GitHub>"
 
 (It isn't secret, since it's public in DNS. It's gitignored only because it's per account.) Plan and apply again, then click Verify in GitHub.
 
-## Nameservers at Spaceship
+## Nameservers at GoDaddy
 
-Domain Manager → `nathanbryant.com` → **Nameservers** → **Custom nameservers** → enter the four `name_servers` (without the trailing dot) → save. Propagation can take up to 48 hours, usually under one. Check with `dig +short NS nathanbryant.com`.
+GoDaddy → **My Products** → `nathanbryant.com` → **DNS** → **Nameservers** → **Change nameservers** → **I'll use my own nameservers** → enter the four `name_servers` (without the trailing dot) → **Save**. GoDaddy warns that its own DNS records will stop working; that's expected, since Route 53 serves them from then on. Propagation can take up to 48 hours, usually under one. Check with `dig +short NS nathanbryant.com`.
 
 ## CI
 
@@ -93,4 +93,4 @@ Domain Manager → `nathanbryant.com` → **Nameservers** → **Custom nameserve
 
 ## Later: move the registration to Route 53
 
-After ICANN's 60-day lock, the registration can move from Spaceship to Route 53 Domains and be managed here with `aws_route53domains_registered_domain`. The hosted zone doesn't change, so the move needs no DNS changes.
+Once GoDaddy allows a transfer (check its earliest transfer date; a 60-day lock may follow the change of owner), the registration can move from GoDaddy to Route 53 Domains and be managed in `bootstrap/` with `aws_route53domains_registered_domain`. The name servers stay on this Route 53 zone throughout, so the move needs no DNS changes and causes no downtime. Steps are in issue #10.
